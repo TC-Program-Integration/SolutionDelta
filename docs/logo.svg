@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- Solution Delta: an outlined delta (change symbol) on the family blue tile -->
+  <rect x="0" y="0" width="80" height="80" rx="16" ry="16" fill="#0F6CBD"/>
+  <path d="M40 17 L63 56 L17 56 Z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
+</svg>

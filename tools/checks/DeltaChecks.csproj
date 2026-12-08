@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>7.3</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <PropertyGroup>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\external\XrmToolBox\XrmToolBox.Extensibility\bin\$(Configuration)\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\external\XrmToolBox\XrmToolBox.Extensibility\bin\$(Configuration)\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\external\XrmToolBox\XrmToolBox.Extensibility\bin\Release\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\external\XrmToolBox\XrmToolBox.Extensibility\bin\Release\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\$(Configuration)\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\$(Configuration)\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\Release\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\Release\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\Debug\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\Debug\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+  </PropertyGroup>
+  <Target Name="EnsureXrmToolBoxExtensibility" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(XrmToolBoxExtensibilityDll)') And '$(UseXrmToolBoxNuGet)' != 'true'">
+    <Error Text="XrmToolBox.Extensibility.dll from the TC-Program-Integration/XrmToolBox fork was not found (checked external\XrmToolBox and ..\XrmToolBox)." />
+  </Target>
+  <ItemGroup>
+    <!-- The checks run outside XrmToolBox, so they need the runtime assemblies the plugin compiles against -->
+    <Reference Include="XrmToolBox.Extensibility" Condition="Exists('$(XrmToolBoxExtensibilityDll)')">
+      <HintPath>$(XrmToolBoxExtensibilityDll)</HintPath>
+    </Reference>
+    <PackageReference Include="XrmToolBoxPackage" Version="1.2025.10.74" Condition="'$(UseXrmToolBoxNuGet)' == 'true' And !Exists('$(XrmToolBoxExtensibilityDll)')" />
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.59" />
+    <PackageReference Include="Microsoft.CrmSdk.XrmTooling.CoreAssembly" Version="9.1.1.65" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="MscrmTools.Xrm.Connection" Version="1.2025.9.64" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SolutionDelta\SolutionDelta.csproj" Properties="DeployToXrmToolBox=false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
+  </ItemGroup>
+</Project>

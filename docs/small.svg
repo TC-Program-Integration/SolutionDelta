@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Solution Delta 32px hand-tuned: outlined delta on the family blue tile -->
+  <rect x="0" y="0" width="32" height="32" rx="6" ry="6" fill="#0F6CBD"/>
+  <path d="M16 7 L27.5 22.5 L4.5 22.5 Z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+</svg>

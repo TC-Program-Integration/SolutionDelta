@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>TCProgramIntegration.SolutionDelta</id>
+    <version>$version$</version>
+    <title>Solution Delta</title>
+    <authors>Solution Delta contributors</authors>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/TC-Program-Integration/SolutionDelta</projectUrl>
+    <repository type="git" url="https://github.com/TC-Program-Integration/SolutionDelta.git" />
+    <description>Push changed forms and views from a pac-unpacked Dataverse solution folder directly to dev/test without importing the full solution.</description>
+    <tags>XrmToolBox Plugin Dataverse Solution Forms Views SolutionDelta</tags>
+    <dependencies>
+      <dependency id="XrmToolBox" version="1.2025.10.74" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="bin\$configuration$\net48\SolutionDelta.dll" target="lib\net48\Plugins" />
+    <file src="..\..\README.md" target="README.md" />
+    <file src="..\..\LICENSE" target="LICENSE" />
+  </files>
+</package>

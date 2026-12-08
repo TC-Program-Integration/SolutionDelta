@@ -1,0 +1,64 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Init submodules
+        shell: pwsh
+        run: git submodule update --init --recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Clone TC-Program-Integration/XrmToolBox fork
+        shell: pwsh
+        run: git clone --depth 1 https://github.com/TC-Program-Integration/XrmToolBox.git external/XrmToolBox
+
+      - name: Build XrmToolBox.Extensibility
+        run: dotnet build external/XrmToolBox/XrmToolBox.Extensibility/XrmToolBox.Extensibility.csproj -c Release
+
+      - name: Build
+        run: dotnet build SolutionDelta.sln -c Release
+
+      - name: Checks
+        run: dotnet run --project tools/checks/DeltaChecks.csproj -c Release
+
+      - name: Pack NuGet package
+        run: dotnet pack src/SolutionDelta/SolutionDelta.csproj -c Release --no-build -o nupkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SolutionDelta
+          path: src/SolutionDelta/bin/Release/net48/SolutionDelta.dll
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SolutionDelta-nupkg
+          path: nupkg/*.nupkg
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive -Path src/SolutionDelta/bin/Release/net48/SolutionDelta.dll -DestinationPath SolutionDelta-${{ github.ref_name }}.zip
+          $nupkgs = @(Get-ChildItem nupkg/*.nupkg | ForEach-Object { $_.FullName })
+          gh release create ${{ github.ref_name }} SolutionDelta-${{ github.ref_name }}.zip @nupkgs --generate-notes

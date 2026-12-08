@@ -1,0 +1,25 @@
+using System.ComponentModel.Composition;
+using XrmToolBox.Extensibility;
+using XrmToolBox.Extensibility.Interfaces;
+
+namespace SolutionDelta
+{
+    /// <summary>Entry point found by XrmToolBox</summary>
+    [Export(typeof(IXrmToolBoxPlugin)),
+        ExportMetadata("Name", "Solution Delta"),
+        ExportMetadata("Description", "Push the forms and views you changed in a pac-unpacked solution folder to a development environment, without importing the solution"),
+        ExportMetadata("SmallImageBase64", "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAJ9SURBVFhHzVc9TFNhFGXr5sMYQkwkDo4OzkxMTE5sbq6aPLQYAy4YFkwcMJKIiQODMjgoiQMOiq8KxILQSrARf2IbaEBJo6YoeaUt5ZrT8t2+ft97fa+lfXiTk7x895xzT/P177a0HJSmGwFNN/o03YhqupHRdIMaDHjCGzMCYq4Y3qHpxgcbUbOAWR3WVx6zITUbmBlAgKBN0y8EEWDJpuEXIghQ1xuutdegSxOrdHlilY73qn2PyCCAfOgJw88TJGp4KqH0vaKuAOdHo7RX2OcAeMaZzPOCmgOcuTFL39O7PFwUztCT+W6oKQDuffrjTx6a+pMtQhR64Mi6aqgpwM1n33gYbqBnbJl67i0Xn0WBI+uqwXOA7pEI5ffKk+68XOPeyIs1PgcHXFnvBE8BTvfPUvJXhocsxNN04kqI+3iej6e5Dy40so8dXAO06gZNraTY/PdOjs4OvlV4OENPFDTQyjwZrgEGnn5lU1zAhQcrCkcAPcvbgfqffFE4MqoG6Lq9SNl8gQ3HQkmFI+N+KMl8aOEhc6xwDHDq+gwlUiabvV/fprbga4UnAxxwRcVTZtFL5gk4BpiMbrHJtpmnc0NhheMEcKERNRnZUjgCtgGuPv7EYtTF8ZjCcQM01oKnzAGUAJ233pGZK9/7+NyGIvIKaEXBE94ypyLAyWtv6POPHRbFNv5Se5/7vTsBWniIgjdmWDkVAR6FN5ncrHoY3nQOsGv5yDWrMrmCc4DRV+sV3/eNrnxhn+5Ol39DlABHgf8iQF1/ShsEEwEiNg2/sIQAR7uYHCutZn7uhQKYWVpSD5ZTP/dDzCotp5YN2bqeZ21EhwU84Y0r5/X8H0pN7RfPV5FZAAAAAElFTkSuQmCC"),
+        ExportMetadata("BigImageBase64", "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"),
+        ExportMetadata("BackgroundColor", "#FFFFFF"),
+        ExportMetadata("PrimaryFontColor", "#000000"),
+        ExportMetadata("SecondaryFontColor", "#555555"),
+        ExportMetadata("CliCommandName", "solution-delta"),
+        ExportMetadata("CliWorkflowType", "SolutionDelta.SolutionDeltaCliWorkflow")]
+    public class SolutionDeltaPlugin : PluginBase
+    {
+        public override IXrmToolBoxPluginControl GetControl()
+        {
+            return new DeltaControl();
+        }
+    }
+}

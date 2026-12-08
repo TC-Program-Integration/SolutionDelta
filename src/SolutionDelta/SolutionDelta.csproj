@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SolutionDelta</AssemblyName>
+    <RootNamespace>SolutionDelta</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <!-- Both are needed so the build reports IDE* style diagnostics (e.g. unused usings).
+         CS1591/CS1573 (missing/partial XML doc comments) are silenced: doc completeness isn't enforced. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <Version>0.5.1</Version>
+    <Company>Solution Delta contributors</Company>
+    <Product>Solution Delta</Product>
+    <Description>Push the forms and views changed in a pac-unpacked solution folder to a development environment, without importing the solution.</Description>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NuspecFile>$(MSBuildProjectDirectory)\SolutionDelta.nuspec</NuspecFile>
+    <NuspecProperties>version=$(Version);configuration=$(Configuration)</NuspecProperties>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DeltaChecks" />
+  </ItemGroup>
+  <PropertyGroup>
+    <!-- Fork XrmToolBox.Extensibility (carries IXrmToolBoxInteractiveCliPlugin): repo-local external/XrmToolBox first, then sibling fork across Configuration/Release/Debug -->
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\external\XrmToolBox\XrmToolBox.Extensibility\bin\$(Configuration)\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\external\XrmToolBox\XrmToolBox.Extensibility\bin\$(Configuration)\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\external\XrmToolBox\XrmToolBox.Extensibility\bin\Release\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\external\XrmToolBox\XrmToolBox.Extensibility\bin\Release\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\$(Configuration)\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\$(Configuration)\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\Release\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\Release\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+    <XrmToolBoxExtensibilityDll Condition="'$(XrmToolBoxExtensibilityDll)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\Debug\XrmToolBox.Extensibility.dll')">$(MSBuildProjectDirectory)\..\..\..\..\XrmToolBox\XrmToolBox.Extensibility\bin\Debug\XrmToolBox.Extensibility.dll</XrmToolBoxExtensibilityDll>
+  </PropertyGroup>
+  <Target Name="EnsureXrmToolBoxExtensibility" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(XrmToolBoxExtensibilityDll)') And '$(UseXrmToolBoxNuGet)' != 'true'">
+    <Error Text="XrmToolBox.Extensibility.dll from the TC-Program-Integration/XrmToolBox fork was not found (checked external\XrmToolBox and ..\XrmToolBox). Build the fork, pass -p:XrmToolBoxExtensibilityDll=&lt;path&gt;, or pass -p:UseXrmToolBoxNuGet=true." />
+  </Target>
+  <ItemGroup>
+    <!-- Supplied by XrmToolBox at runtime: compile against them, don't copy them -->
+    <Reference Include="XrmToolBox.Extensibility" Condition="Exists('$(XrmToolBoxExtensibilityDll)')">
+      <HintPath>$(XrmToolBoxExtensibilityDll)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <PackageReference Include="XrmToolBoxPackage" Version="1.2025.10.74" ExcludeAssets="runtime" Condition="'$(UseXrmToolBoxNuGet)' == 'true' And !Exists('$(XrmToolBoxExtensibilityDll)')" />
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.59" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CrmSdk.XrmTooling.CoreAssembly" Version="9.1.1.65" ExcludeAssets="runtime" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" ExcludeAssets="runtime" />
+    <PackageReference Include="MscrmTools.Xrm.Connection" Version="1.2025.9.64" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Shared WinForms kit (XrmTools.UI), compiled into this plugin. external\ copy first, then the sibling folder -->
+  <PropertyGroup>
+    <XrmToolsUIDir Condition="'$(XrmToolsUIDir)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\external\XrmTools.UI\XrmTools.UI.projitems')">$(MSBuildProjectDirectory)\..\..\external\XrmTools.UI\</XrmToolsUIDir>
+    <XrmToolsUIDir Condition="'$(XrmToolsUIDir)' == ''">$(MSBuildProjectDirectory)\..\..\..\XrmTools.UI\</XrmToolsUIDir>
+  </PropertyGroup>
+  <Import Project="$(XrmToolsUIDir)XrmTools.UI.projitems" Label="Shared" />
+
+  <ItemGroup>
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="Microsoft.VisualBasic" />
+  </ItemGroup>
+
+  <!--
+    Copies the built plugin into XrmToolBox's Plugins folder after a Debug build (what a plain `dotnet build` does),
+    so there is no manual copy. Skipped when the folder doesn't exist (CI, other machines) and for Release builds.
+      dotnet build -p:DeployToXrmToolBox=false     do not deploy
+      dotnet build -c Release -p:DeployToXrmToolBox=true     deploy a Release build
+      -p:XrmToolBoxPluginsDir=<folder>             another Plugins folder
+    If XrmToolBox is open the DLL is locked: you get a warning and the build still succeeds. The DLL it replaces is
+    saved in obj\deploy-backup.
+  -->
+  <PropertyGroup>
+    <XrmToolBoxPluginsDir Condition="'$(XrmToolBoxPluginsDir)' == ''">$(APPDATA)\MscrmTools\XrmToolBox\Plugins</XrmToolBoxPluginsDir>
+    <DeployToXrmToolBox Condition="'$(DeployToXrmToolBox)' == '' And '$(Configuration)' == 'Debug'">true</DeployToXrmToolBox>
+  </PropertyGroup>
+  <Target Name="DeployToXrmToolBox" AfterTargets="Build" Condition="'$(DeployToXrmToolBox)' == 'true' And Exists('$(XrmToolBoxPluginsDir)')">
+    <Copy SourceFiles="$(XrmToolBoxPluginsDir)\$(TargetFileName)" DestinationFolder="$(MSBuildProjectDirectory)\obj\deploy-backup"
+          Condition="Exists('$(XrmToolBoxPluginsDir)\$(TargetFileName)')" Retries="0" ContinueOnError="true" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(XrmToolBoxPluginsDir)" Retries="0" ContinueOnError="WarnAndContinue">
+      <Output TaskParameter="CopiedFiles" ItemName="_XrmToolBoxDeployed" />
+    </Copy>
+    <Message Condition="'@(_XrmToolBoxDeployed)' != ''" Importance="high" Text="Deployed $(TargetFileName) to $(XrmToolBoxPluginsDir) (close XrmToolBox first if you see a copy warning)" />
+  </Target>
+</Project>
