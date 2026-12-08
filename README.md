@@ -5,6 +5,8 @@ folder (`pac solution clone` / `pac solution sync`) to a development or test env
 exporting and importing the solution. It complements Web Resources Manager (for web resources)
 and Flows as Code (for cloud flows). Version 0.5.1 (plus CLI workflow on `main`).
 
+**Documentation**: [Solution Delta documentation](https://tc-program-integration.github.io/docs/tools/plugins/solution-delta/)
+
 Why: a full import of a large solution can take hours and turn cloud flows off.
 Pushing one changed form or view takes seconds.
 
