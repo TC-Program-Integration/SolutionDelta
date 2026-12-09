@@ -10,8 +10,9 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
-    <Version>0.5.1</Version>
-    <Company>Solution Delta contributors</Company>
+    <Version>0.5.2</Version>
+    <Company>Mohammed Elhasnaoui</Company>
+    <Authors>Mohammed Elhasnaoui</Authors>
     <Product>Solution Delta</Product>
     <Description>Push the forms and views changed in a pac-unpacked solution folder to a development environment, without importing the solution.</Description>
     <ImplicitUsings>disable</ImplicitUsings>

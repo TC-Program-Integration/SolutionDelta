@@ -3,7 +3,7 @@
 An XrmToolBox plugin that pushes the **forms and views** you changed in a pac-unpacked solution
 folder (`pac solution clone` / `pac solution sync`) to a development or test environment, without
 exporting and importing the solution. It complements Web Resources Manager (for web resources)
-and Flows as Code (for cloud flows). Version 0.5.1 (plus CLI workflow on `main`).
+and Flows as Code (for cloud flows). Version 0.5.2.
 
 **Documentation**: [Solution Delta documentation](https://tc-program-integration.github.io/docs/tools/plugins/solution-delta/)
 
@@ -14,7 +14,7 @@ Clone with the shared kit: `git clone --recurse-submodules https://github.com/TC
 (or run `git submodule update --init` after a plain clone). The kit lives in `external/XrmTools.UI`.
 
 ## What's new
-- **CLI workflow (on `main`)**: added `xtb run solution-delta` with `scan` (`plan`, `--offline`), `diff` (`compare`), and `push` (`apply`), plus interactive session support and `--json` output (requires the `TC-Program-Integration/XrmToolBox` fork CLI host).
+- **0.5.2**: set plugin author to Mohammed Elhasnaoui; includes the `xtb run solution-delta` CLI workflow (`scan`/`plan` with `--offline`, `diff`/`compare`, `push`/`apply`, interactive session, and `--json` output; requires the `TC-Program-Integration/XrmToolBox` fork CLI host).
 - **0.5.1**: antialiased rounded corners and focus rings on all buttons (`FlatButton` and `XrmTools.UI` v1.4.1).
 - **0.5.0**: header theme toggle and **More > Theme** submenu with 5 explicit themes (**Light**, **Dark**, **Midnight**, **Forest**, **Sand**) plus **Follow Windows**, and dark-mode styling across dialogs, menus, and lists.
 - **0.4.0**: guided 4-step UI (**Choose folder → Check → Review → Push**).
