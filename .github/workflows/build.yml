@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   build:
@@ -62,3 +63,19 @@ jobs:
           Compress-Archive -Path src/SolutionDelta/bin/Release/net48/SolutionDelta.dll -DestinationPath SolutionDelta-${{ github.ref_name }}.zip
           $nupkgs = @(Get-ChildItem nupkg/*.nupkg | ForEach-Object { $_.FullName })
           gh release create ${{ github.ref_name }} SolutionDelta-${{ github.ref_name }}.zip @nupkgs --generate-notes
+
+      - name: NuGet Login (Trusted Publishing)
+        if: startsWith(github.ref, 'refs/tags/v')
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: moha-elhas
+
+      - name: Publish to NuGet.org
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          dotnet nuget push nupkg/*.nupkg `
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" `
+            --source https://api.nuget.org/v3/index.json `
+            --skip-duplicate
