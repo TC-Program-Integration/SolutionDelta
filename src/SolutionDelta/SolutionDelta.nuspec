@@ -15,7 +15,7 @@
     <repository type="git" url="https://github.com/TC-Program-Integration/SolutionDelta.git" />
     <summary>Push git-changed forms and views from a pac-unpacked Dataverse solution folder directly to dev/test.</summary>
     <description>Push changed forms and views from a pac-unpacked Dataverse solution folder directly to dev/test without importing the full solution.</description>
-    <releaseNotes>v0.5.3: Packaged for NuGet.org and XrmToolBox Tool Library with embedded icon and metadata; includes GUI + xtb CLI workflow. See https://github.com/TC-Program-Integration/SolutionDelta/releases</releaseNotes>
+    <releaseNotes>v0.5.4 Speed up page changes and render large component lists on demand while preserving checkbox rules.</releaseNotes>
     <copyright>Copyright (c) 2026 Solution Delta contributors</copyright>
     <tags>XrmToolBox Plugin Dataverse Solution Forms Views SolutionDelta</tags>
     <dependencies>

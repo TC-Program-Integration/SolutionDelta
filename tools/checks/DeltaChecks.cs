@@ -429,6 +429,14 @@ static class DeltaChecks
                 result.Components.Add(new DeltaComponent { Kind = ComponentKind.Form, Name = "Ready one", State = DeltaState.Ready, LocalParts = new Dictionary<string, string>(), OrganizationParts = new Dictionary<string, string>() });
                 result.Components.Add(new DeltaComponent { Kind = ComponentKind.Form, Name = "Conflict", State = DeltaState.ChangedOnOrganization });
                 result.Components.Add(new DeltaComponent { Kind = ComponentKind.Flow, Name = "Flow", State = DeltaState.OtherTool });
+                var large = new ScanResult { RepoRoot = result.RepoRoot, SolutionFolder = "src", BaseRef = "HEAD" };
+                for (var i = 0; i < 25000; i++)
+                    large.Components.Add(new DeltaComponent { Kind = ComponentKind.Form, Name = "Test " + i, State = DeltaState.Ready });
+                control.ShowForTests(large);
+                Application.DoEvents();
+                var largeList = FindAll<ListView>(control).Single(l => l.Name == "list");
+                Check(largeList.VirtualMode && largeList.Items.Count == 25000 && largeList.Items[24999].Checked,
+                    "large scan retrieves the last checked virtual component");
                 control.ShowForTests(result);
                 Application.DoEvents();
 

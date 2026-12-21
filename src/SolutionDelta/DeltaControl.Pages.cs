@@ -41,7 +41,9 @@ namespace SolutionDelta
         private FlatButton btnTickReady;
         private FlatButton btnClearTicks;
         private FlatButton btnRescan;
-        private ListView lv;
+        private XrmTools.UI.ModelListView lv;
+        private int sortColumn = -1;
+        private bool sortDescending;
         private Label lblReviewSummary;
         private FlatButton btnCompare;
         private FlatButton btnRowDetails;
@@ -213,7 +215,8 @@ namespace SolutionDelta
             txtSearch = new TextBox { Width = Look.Px(220), Font = Look.Body, BackColor = Look.Surface, ForeColor = Look.Ink };
             Native.StyleInput(txtSearch);
             Cue.Set(txtSearch, "Filter by name, table, state...");
-            txtSearch.TextChanged += (s, e) => FillList();
+            var searchUpdate = new XrmTools.UI.DebouncedAction(this, FillList);
+            txtSearch.TextChanged += (s, e) => searchUpdate.Schedule(txtSearch.Text.Length == 0);
             tips.SetToolTip(txtSearch, "Filter rows by component name, table, state, or note");
 
             cmbKind = new ComboBox
@@ -248,7 +251,7 @@ namespace SolutionDelta
                 btnTickReady.Location = new Point(btnClearTicks.Left - Look.Px(4) - btnTickReady.Width, midY - btnTickReady.Height / 2);
             };
 
-            lv = new ListView
+            lv = new XrmTools.UI.ModelListView
             {
                 Name = "list",
                 Dock = DockStyle.Fill,
@@ -269,9 +272,19 @@ namespace SolutionDelta
                 new ColumnSpec("State", 160, 1),
                 new ColumnSpec("Note", 200, 3));
             ListViewHelpers.EnableDoubleBuffer(lv);
-            ListViewHelpers.EnableSorting(lv);
+            lv.ColumnClick += (s, e) =>
+            {
+                sortDescending = sortColumn == e.Column && !sortDescending;
+                sortColumn = e.Column;
+                for (var i = 0; i < lv.Columns.Count; i++)
+                {
+                    var title = lv.Columns[i].Text.TrimEnd(' ', '▲', '▼');
+                    lv.Columns[i].Text = i != sortColumn ? title : title + (sortDescending ? " ▼" : " ▲");
+                }
+                FillList();
+            };
             lv.DoubleClick += (s, e) => InspectOrCompareSelected();
-            lv.SelectedIndexChanged += (s, e) => UpdateReviewSelectionActions();
+            lv.SelectedIndexChanged += (s, e) => { if (!filling) UpdateReviewSelectionActions(); };
             lv.ItemCheck += (s, e) =>
             {
                 if (!filling && e.NewValue == CheckState.Checked && !((DeltaComponent)lv.Items[e.Index].Tag).CanPush)
@@ -678,6 +691,39 @@ namespace SolutionDelta
             RefreshStepper();
         }
 
+        private static string Cell(DeltaComponent c, int column)
+        {
+            switch (column)
+            {
+                case 0: return c.Name ?? c.RelativePath;
+                case 1: return c.KindText;
+                case 2: return c.LogicalTable ?? c.TableFolder ?? string.Empty;
+                case 3: return c.StateText;
+                default: return c.Note ?? string.Empty;
+            }
+        }
+
+        private ListViewItem ComponentRow(DeltaComponent component, XrmTools.UI.RowUpdate update = null)
+        {
+            var cells = new[] { Cell(component, 0), Cell(component, 1), Cell(component, 2), Cell(component, 3), Cell(component, 4) };
+            var item = update == null ? new ListViewItem(cells) { Tag = component } : update.Row(component, null, cells);
+            item.ToolTipText = component.RelativePath;
+            item.Checked = component.CanPush && tickedSet.Contains(component);
+            item.ForeColor = ComponentColor(component);
+            return item;
+        }
+
+        private static System.Drawing.Color ComponentColor(DeltaComponent component)
+        {
+            switch (component.State)
+            {
+                case DeltaState.Ready: return Theme.RowReady;
+                case DeltaState.ChangedOnOrganization:
+                case DeltaState.Invalid: return Theme.RowConflict;
+                default: return !component.CanPush ? Theme.RowMuted : Look.Ink;
+            }
+        }
+
         private void FillList()
         {
             if (lv == null)
@@ -734,77 +780,48 @@ namespace SolutionDelta
             .ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-            // Force handle creation while filling=true so WinForms does not fire delayed ItemChecked after load
-            _ = lv.Handle;
+            if (sortColumn >= 0)
+            {
+                var comparer = Comparer<string>.Create((a, b) => ListViewHelpers.CompareValues(a, b));
+                filtered = (sortDescending ? filtered.OrderByDescending(c => Cell(c, sortColumn), comparer)
+                    : filtered.OrderBy(c => Cell(c, sortColumn), comparer)).ToList();
+            }
+
             filling = true;
-            lv.BeginUpdate();
             try
             {
-                lv.Items.Clear();
-                foreach (var component in filtered)
+                _ = lv.Handle;
+                var selected = Selected;
+                var top = lv.TopItem?.Tag as DeltaComponent;
+                if (Components.Count >= XrmTools.UI.ModelListView.Threshold)
                 {
-                    var item = new ListViewItem(component.Name ?? component.RelativePath) { Tag = component, ToolTipText = component.RelativePath };
-                    item.SubItems.Add(component.KindText);
-                    item.SubItems.Add(component.LogicalTable ?? component.TableFolder ?? string.Empty);
-                    item.SubItems.Add(component.StateText);
-                    item.SubItems.Add(component.Note ?? string.Empty);
-
-                    switch (component.State)
-                    {
-                        case DeltaState.Ready:
-                            item.ForeColor = Theme.RowReady;
-                            break;
-                        case DeltaState.ChangedOnOrganization:
-                        case DeltaState.Invalid:
-                            item.ForeColor = Theme.RowConflict;
-                            break;
-                        default:
-                            if (!component.CanPush)
-                            {
-                                item.ForeColor = Theme.RowMuted;
-                            }
-                            break;
-                    }
-
-                    lv.Items.Add(item);
-                    item.Checked = component.CanPush && tickedSet.Contains(component);
+                    lv.SetRows(filtered.Count, i => ComponentRow(filtered[i]), i => Cell(filtered[i], 0));
+                    var index = selected == null ? -1 : filtered.IndexOf(selected);
+                    if (index >= 0) lv.SelectedIndices.Add(index);
+                    var first = top == null ? -1 : filtered.IndexOf(top);
+                    if (first >= 0) lv.TopItem = lv.Items[first];
+                }
+                else
+                {
+                    lv.UseNativeRows();
+                    using (var update = new XrmTools.UI.RowUpdate(lv, value => value))
+                        foreach (var component in filtered) ComponentRow(component, update);
                 }
             }
-            finally
-            {
-                lv.EndUpdate();
-                filling = false;
-            }
+            finally { filling = false; }
+            UpdateReviewSelectionActions();
         }
 
         private void RecolorList()
         {
-            if (lv == null)
+            if (lv == null) return;
+            if (lv.VirtualMode)
             {
+                lv.ResetCache();
                 return;
             }
-
             foreach (ListViewItem item in lv.Items)
-            {
-                if (!(item.Tag is DeltaComponent component))
-                {
-                    continue;
-                }
-
-                switch (component.State)
-                {
-                    case DeltaState.Ready:
-                        item.ForeColor = Theme.RowReady;
-                        break;
-                    case DeltaState.ChangedOnOrganization:
-                    case DeltaState.Invalid:
-                        item.ForeColor = Theme.RowConflict;
-                        break;
-                    default:
-                        item.ForeColor = !component.CanPush ? Theme.RowMuted : Look.Ink;
-                        break;
-                }
-            }
+                if (item.Tag is DeltaComponent component) item.ForeColor = ComponentColor(component);
         }
 
         private void UpdateReviewSelectionActions()

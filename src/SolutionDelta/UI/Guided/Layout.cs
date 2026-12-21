@@ -53,9 +53,14 @@ namespace SolutionDelta.UI.Guided
 
         public virtual void ApplyTheme()
         {
+            measuredWidth = 0;
             ForeColor = IsMuted ? Look.Muted : Look.Ink;
             Invalidate();
         }
+
+        private int measuredDpi;
+        private int measuredWidth;
+        private int measuredHeight;
 
         public int HeightFor(int width)
         {
@@ -64,11 +69,19 @@ namespace SolutionDelta.UI.Guided
                 return 0;
             }
 
-            return TextRenderer.MeasureText(Text, Font, new Size(Math.Max(20, width), int.MaxValue), Flags).Height;
+            width = Math.Max(20, width);
+            if (width != measuredWidth || DeviceDpi != measuredDpi)
+            {
+                measuredHeight = TextRenderer.MeasureText(Text, Font, new Size(width, int.MaxValue), Flags).Height;
+                measuredDpi = DeviceDpi;
+                measuredWidth = width;
+            }
+            return measuredHeight;
         }
 
         protected override void OnTextChanged(EventArgs e)
         {
+            measuredWidth = 0;
             base.OnTextChanged(e);
             Invalidate();
             Parent?.PerformLayout();
@@ -76,6 +89,7 @@ namespace SolutionDelta.UI.Guided
 
         protected override void OnFontChanged(EventArgs e)
         {
+            measuredWidth = 0;
             base.OnFontChanged(e);
             Parent?.PerformLayout();
         }
@@ -222,8 +236,9 @@ namespace SolutionDelta.UI.Guided
     }
 
     /// <summary>A scrolling page: one centred column with a maximum width, so lines stay short on wide windows</summary>
-    internal class PageHost : Panel, IThemeable
+    internal class PageHost : Panel, IThemeable, XrmTools.UI.IDeferredPage
     {
+        public bool DeferFit { get; set; }
         private bool fitting;
 
         public PageHost()
@@ -234,6 +249,7 @@ namespace SolutionDelta.UI.Guided
             Dock = DockStyle.Fill;
             Column = new VStack { Gap = Look.Px(14), BackColor = Look.Page };
             Controls.Add(Column);
+            VisibleChanged += (s, e) => { if (Visible) Fit(); };
             Resize += (s, e) => Fit();
             Column.SizeChanged += (s, e) => Fit();
         }
@@ -258,7 +274,7 @@ namespace SolutionDelta.UI.Guided
         /// <summary>Lays the column out for the current width; called when the content changes</summary>
         public void Fit()
         {
-            if (fitting || !IsHandleCreated && Width == 0)
+            if (DeferFit || fitting || !Shown.Own(this) || !IsHandleCreated && Width == 0)
             {
                 return;
             }

@@ -77,7 +77,7 @@ namespace SolutionDelta
         /// <summary>Components shown in the list, for the checks</summary>
         public IReadOnlyList<DeltaComponent> Components => scan?.Components ?? new List<DeltaComponent>();
 
-        private DeltaComponent Selected => lv.SelectedItems.Count == 1 ? (DeltaComponent)lv.SelectedItems[0].Tag : null;
+        private DeltaComponent Selected => lv.SelectedIndices.Count == 1 ? (DeltaComponent)lv.Items[lv.SelectedIndices[0]].Tag : null;
 
         /// <summary>Name of the connected environment, or null when not connected</summary>
         private string ConnectedName => ConnectionDetail == null
